@@ -34,6 +34,10 @@ readers.forEach(function (b) {
     var cast = plan[i].figures.map(function (f) { return f.role; });  // named in the description, or "all three"
     var sc = scenes[i + 1] = { cast: cast, text: i % 2 ? "left" : "right", others: /farmer|museum|stall|fair/.test(p.d), desc: desc };
     if (p.g) sc.ground = p.g;  // what the characters stand in (mud, a puddle…)
+    if (p.must) sc.must = p.must;  // what the automatic check makes sure the set shows
+    if (p.like) sc.like = p.like;  // the scene whose place this one keeps (its picture goes with the painting instructions)
+    if (p.props) sc.props = p.props;  // the book's props this set shows, drawn like their reference (b.props)
+    if (p.grp) { sc.cast = b.groups[p.grp.id].who.slice(); sc.group = p.grp.id; }
     if (cast.length) sc.poses = {};
     plan[i].figures.forEach(function (f) { sc.poses[f.role] = f.pose; });  // the cut-out pose each character takes (layers.js)
     Object.keys(p.w || {}).forEach(function (r) {  // a different outfit on this page
@@ -43,6 +47,8 @@ readers.forEach(function (b) {
     });
   });
   READERS[b.id] = { title: b.title, brand: "FLR", stage: b.stage, style: STYLE, roles: roles, scenes: scenes };
+  if (b.props) READERS[b.id].props = b.props;
+  if (b.groups) READERS[b.id].groups = b.groups;
 });
 
 fs.writeFileSync(out, "// Family Learn to Read stock stories: picture prompts only.\n" +
