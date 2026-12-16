@@ -28,7 +28,10 @@
   var scheme = $("#f-scheme"), level = $("#f-level"), out = $("#f-out");
   if (scheme && level && out) {
     scheme.innerHTML = '<option value="">Choose your school\'s scheme</option>' +
-      F.schemes.map(function (sc) { return '<option value="' + sc.id + '">' + esc(sc.name) + "</option>"; }).join("") +
+      [["school", "Schemes used in schools"], ["home", "Reading series from shops"]].map(function (g) {
+        return '<optgroup label="' + g[1] + '">' + F.schemes.filter(function (sc) { return (sc.kind || "school") === g[0]; })
+          .map(function (sc) { return '<option value="' + sc.id + '">' + esc(sc.name) + "</option>"; }).join("") + "</optgroup>";
+      }).join("") +
       '<option value="unsure">Not sure</option>';
     function fillLevels() {
       var sc = F.schemes.filter(function (x) { return x.id === scheme.value; })[0];
@@ -50,6 +53,8 @@
       var note = "";
       if (l[1] === "Lilac") note = '<p class="finder-tip">Lilac books have pictures and no words, so Stage 1 is the natural next step.</p>';
       if (l[1] === "Gold") note = '<p class="finder-tip">Your child is reading beyond our stages. Stage 8 still makes a fun, quick read, or try our <a href="' + F.config.storybooks + '">storybooks</a> to read together.</p>';
+      if (l[2]) note += '<p class="finder-tip">Books at this level run from ' + esc(l[2]) + ' on the Book Band scale, so we suggest the stage that lets your child start confidently.</p>';
+      if (sc.note) note += '<p class="finder-tip">' + esc(sc.note) + ".</p>";
       out.innerHTML = result(n, sc.name + ", " + l[0]) + note +
         '<p class="finder-tip">Schools vary a little. If it feels too easy or too hard, try our <a href="check.html">reading check</a>.</p>';
       remember(n);
