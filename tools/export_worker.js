@@ -34,6 +34,7 @@ readers.forEach(function (b) {
     var cast = plan[i].figures.map(function (f) { return f.role; });  // named in the description, or "all three"
     var sc = scenes[i + 1] = { cast: cast, text: i % 2 ? "left" : "right", others: /farmer|museum|stall|fair/.test(p.d), desc: desc };
     if (p.g) sc.ground = p.g;  // what the characters stand in (mud, a puddle…)
+    sc.page = p.d.replace(/\{(\w+)\}/g, function (_, r) { return ROLES[r].name; }).replace(/\.$/, "");  // what the finished page shows (the page check)
     if (p.must) sc.must = p.must;  // what the automatic check makes sure the set shows
     if (p.like) sc.like = p.like;  // the scene whose place this one keeps (its picture goes with the painting instructions)
     if (p.props) sc.props = p.props;  // the book's props this set shows, drawn like their reference (b.props)
