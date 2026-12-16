@@ -59,7 +59,7 @@ var FLR = (typeof window !== "undefined" ? (window.FLR = window.FLR || {}) : {})
     return book.pages.map(function (p, i) {
       var figs = [];
       // Several of the family together in a prop (all in the boat): one cut-out, placed by the page (x across, y its bottom, h its height).
-      if (p.grp) return { side: i % 2 ? "left" : "right", figures: [{ role: "group", group: p.grp.id, slot: "pose-group-" + p.grp.id + "-in", x: p.grp.x, y: p.grp.y, h: p.grp.h, sink: p.grp.sink == null ? 0.1 : p.grp.sink }] };
+      if (p.grp) return { side: p.side || (i % 2 ? "left" : "right"), figures: [{ role: "group", group: p.grp.id, slot: "pose-group-" + p.grp.id + "-in", x: p.grp.x, y: p.grp.y, h: p.grp.h, sink: p.grp.sink == null ? 0.1 : p.grp.sink }] };
       ["adult", "child", "pet"].forEach(function (r) {
         if (book.cast.indexOf(r) < 0) return;
         var pose = (p.p && p.p[r]) || L.poseFor(p.d, r);
@@ -72,7 +72,7 @@ var FLR = (typeof window !== "undefined" ? (window.FLR = window.FLR || {}) : {})
           var outfit = outfits[i][r] || "costume";
           figs.push({ role: r, outfit: outfit, pose: "stand", slot: "pose-" + r + "-" + outfit + "-stand" });
         });
-      return { side: i % 2 ? "left" : "right", figures: figs };
+      return { side: p.side || (i % 2 ? "left" : "right"), figures: figs };
     });
   };
   // Every pose slot a set of books needs (so a family's poses are drawn once for the whole pack).
