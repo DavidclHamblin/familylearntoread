@@ -69,26 +69,60 @@ FLR.stages = [
 
 /* Book Band colour -> our stage. Lilac books have no words, so they start at Stage 1;
    Gold and beyond are above our range, so they get Stage 8. */
-FLR.bandStage = { Lilac: 1, Pink: 1, Red: 2, Yellow: 3, Blue: 4, "Light Blue": 4, Green: 5, Orange: 6, Turquoise: 7, Purple: 8, Gold: 8, White: 8, Lime: 8 };
+FLR.bandStage = { Lilac: 1, Pink: 1, Red: 2, Yellow: 3, Blue: 4, "Light Blue": 4, Green: 5, Orange: 6, Turquoise: 7, Purple: 8,
+  Gold: 8, White: 8, Lime: 8, Brown: 8, Grey: 8 };
 
-/* School reading schemes and their levels, each converted to a Book Band.
-   Names are shown as plain text only, to help parents find a stage. We are not connected with any publisher.
-   Sources: each publisher's own level guides and school correlation charts (see the schemes page). */
+/* School reading schemes and shop-bought reading series, with each level converted to a Book Band.
+   This is the one mapping table: the finder, the schemes page and any future product filter all read it.
+   Each level is [name shown, the band we match it to, the publisher's band range when it spans several].
+   When a level spans several bands we match the LOWER-MIDDLE band, so the child starts confident and can move up.
+   kind: "school" = phonics and reading schemes schools send home; "home" = series parents buy in shops.
+   Names are shown as plain text only, to help parents find a stage. We are not connected with any publisher, and
+   scheme names never go on our products, book text, ads or keywords.
+   Sources (checked 16 Dec 2026): each publisher's level guides (Oxford Owl Oxford Levels and Read with Oxford stages,
+   Ladybird Education Read It Yourself levelling sheets, Usborne First/Young Reading book bands, Songbirds packs),
+   Reading Chest (Little Wandle sets), Jolly Learning reader guide, and school correlation charts. */
 FLR.schemes = [
-  { id: "bands", name: "Book Band colours (most schools)", levels: [
+  { id: "bands", kind: "school", name: "Book Band colours (most schools)", levels: [
     ["Lilac", "Lilac"], ["Pink", "Pink"], ["Red", "Red"], ["Yellow", "Yellow"], ["Blue", "Blue"], ["Green", "Green"],
     ["Orange", "Orange"], ["Turquoise", "Turquoise"], ["Purple", "Purple"], ["Gold or higher", "Gold"]] },
-  { id: "ort", name: "Oxford Reading Tree (Oxford Levels)", levels: [
+  { id: "ort", kind: "school", name: "Oxford Reading Tree (Oxford Levels)", also: "Also used by Project X, Floppy's Phonics, Story Sparks and Traditional Tales", levels: [
     ["Level 1", "Lilac"], ["Level 1+", "Pink"], ["Level 2", "Red"], ["Level 3", "Yellow"], ["Level 4", "Light Blue"],
     ["Level 5", "Green"], ["Level 6", "Orange"], ["Level 7", "Turquoise"], ["Level 8", "Purple"], ["Level 9 or higher", "Gold"]] },
-  { id: "rwi", name: "Read Write Inc. Phonics", levels: [
-    ["Sound blending books", "Pink"], ["Red Ditty books", "Red"], ["Green storybooks", "Yellow"], ["Purple storybooks", "Blue"],
-    ["Pink storybooks", "Green"], ["Orange storybooks", "Orange"], ["Yellow storybooks", "Turquoise"], ["Blue storybooks", "Purple"],
-    ["Grey storybooks", "Gold"]] },
-  { id: "wandle", name: "Little Wandle Letters and Sounds Revised", levels: [
-    ["Phase 2", "Pink"], ["Phase 3", "Yellow"], ["Phase 4", "Green"], ["Phase 5", "Orange"]] },
-  { id: "bigcat", name: "Collins Big Cat", same: true },
-  { id: "bugclub", name: "Bug Club", same: true }
+  { id: "songbirds", kind: "school", name: "Songbirds Phonics (Julia Donaldson)", levels: [
+    ["Stage 1", "Lilac"], ["Stage 1+", "Pink"], ["Stage 2", "Red"], ["Stage 3", "Yellow"], ["Stage 4", "Blue"],
+    ["Stage 5", "Green"], ["Stage 6", "Orange"]] },
+  { id: "rwi", kind: "school", name: "Read Write Inc. Phonics", note: "RWI colours are not Book Band colours", levels: [
+    ["Sound blending books", "Pink"], ["Red Ditty books", "Red", "Pink to Red"], ["Green storybooks", "Yellow", "Red to Yellow"],
+    ["Purple storybooks", "Blue", "Yellow to Blue"], ["Pink storybooks", "Green", "Blue to Green"], ["Orange storybooks", "Orange", "Green to Orange"],
+    ["Yellow storybooks", "Turquoise", "Orange to Turquoise"], ["Blue storybooks", "Purple", "Turquoise to Purple"], ["Grey storybooks", "Gold", "Purple to Gold"]] },
+  { id: "wandle", kind: "school", name: "Little Wandle Letters and Sounds Revised", levels: [
+    ["Phase 2, sets 1 to 4", "Pink"], ["Phase 2, set 5", "Pink", "Pink to Red"], ["Phase 3", "Red"],
+    ["Phase 4, set 1", "Yellow"], ["Phase 4, set 2", "Blue"], ["Phase 5, set 1", "Blue"], ["Phase 5, set 2", "Blue", "Blue to Green"],
+    ["Phase 5, sets 3 and 4", "Green"], ["Phase 5, set 5", "Green", "Green to Turquoise"]] },
+  { id: "jolly", kind: "school", name: "Jolly Phonics Readers", note: "Jolly colours are not Book Band colours", levels: [
+    ["Level 1 (Red)", "Red", "Pink to Red"], ["Level 2 (Yellow)", "Yellow"], ["Level 3 (Green)", "Blue", "Blue to Green"],
+    ["Level 4 (Blue)", "Orange", "Orange to Turquoise"], ["Level 5 (Purple)", "Purple"]] },
+  { id: "phases", kind: "school", name: "Phonics phase only (Letters and Sounds, Essential Letters and Sounds and others)", levels: [
+    ["Phase 2", "Pink", "Pink to Red"], ["Phase 3", "Yellow", "Red to Blue"], ["Phase 4", "Blue", "Blue to Green"],
+    ["Phase 5", "Orange", "Green to Purple"], ["Phase 6", "Gold"]] },
+  { id: "bigcat", kind: "school", name: "Collins Big Cat", same: true },
+  { id: "bugclub", kind: "school", name: "Bug Club", same: true },
+  { id: "rigby", kind: "school", name: "Rigby Star", same: true },
+  { id: "planet", kind: "school", name: "Reading Planet", same: true },
+  { id: "pm", kind: "school", name: "PM Readers (PM Magenta is Pink)", same: true },
+  { id: "riy", kind: "home", name: "Ladybird Read It Yourself", levels: [
+    ["Level 0 (Beginner Reader)", "Red", "Pink to Yellow"], ["Level 1 (Early Reader)", "Blue", "Blue to Green"],
+    ["Level 2 (Developing Reader)", "Green", "Green to Turquoise"], ["Level 3 (Confident Reader)", "Turquoise", "Orange to Gold"],
+    ["Level 4 (Fluent Reader)", "Gold", "Purple to White"]] },
+  { id: "rwo", kind: "home", name: "Read with Oxford", levels: [
+    ["Stage 1: First steps", "Pink", "Lilac to Pink"], ["Stage 2: Early reader", "Red", "Red to Yellow"],
+    ["Stage 3: Growing reader", "Blue", "Blue to Green"], ["Stage 4: Gaining confidence", "Orange", "Orange to Turquoise"],
+    ["Stage 5: Becoming independent", "Purple", "Purple to Gold"], ["Stage 6: Independent reader", "Gold", "White to Brown"]] },
+  { id: "usborne", kind: "home", name: "Usborne First Reading and Young Reading", levels: [
+    ["First Reading Level 1", "Blue", "Blue to Orange"], ["First Reading Level 2", "Orange", "Orange to Turquoise"],
+    ["First Reading Level 3", "Turquoise"], ["First Reading Level 4", "Turquoise", "Turquoise to Purple"],
+    ["Young Reading or higher", "Gold", "Purple and above"]] }
 ];
 
 /* Sound packs: 5 books, one sound each (or a small group for the very first sounds).

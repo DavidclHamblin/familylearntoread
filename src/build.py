@@ -359,16 +359,20 @@ def check():
 
 # ---------- School schemes ----------
 def schemes():
-    rows = []
-    for sc in SCHEMES:
+    rows, kind = [], None
+    for sc in sorted(SCHEMES, key=lambda x: x.get("kind", "school") != "school"):
+        if sc.get("kind", "school") != kind:
+            kind = sc.get("kind", "school")
+            rows.append(f'<tr><th colspan="3">{"Schemes used in schools" if kind == "school" else "Reading series from shops"}</th></tr>')
         if sc.get("same"):
             rows.append(f'<tr><td>{e(sc["name"])}</td><td colspan="2">Uses the Book Band colours: choose the colour on the book</td></tr>')
             continue
         by = {}
-        for name, band in sc["levels"]:
-            by.setdefault(BAND_STAGE[band], []).append(name)
+        for lv in sc["levels"]:
+            by.setdefault(BAND_STAGE[lv[1]], []).append(lv[0])
         cells = "".join(f'<li><span class="mini" style="--sc:{STAGES[n-1]["color"]}">Stage {n}</span> {e(", ".join(by[n]))}</li>' for n in sorted(by))
-        rows.append(f'<tr><td>{e(sc["name"])}</td><td colspan="2"><ul class="map">{cells}</ul></td></tr>')
+        extra = "".join(f'<br><span class="small muted">{e(x)}</span>' for x in (sc.get("also"), sc.get("note")) if x)
+        rows.append(f'<tr><td>{e(sc["name"])}{extra}</td><td colspan="2"><ul class="map">{cells}</ul></td></tr>')
     stage_rows = "".join(f'<tr><td><span class="mini" style="--sc:{s["color"]}">Stage {s["n"]}</span></td><td>{e(s["band"])}</td><td>{e(s["phase"])}</td><td>{e(s["year"])}</td></tr>' for s in STAGES)
     body = f"""
 <section class="section" style="padding-top:clamp(36px,6vw,72px)"><div class="wrap">
