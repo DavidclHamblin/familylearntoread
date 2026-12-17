@@ -486,6 +486,33 @@ def print_page():
 """
 
 
+def audit_page():
+    """Our own picture audit (not linked, not indexed): see assets/js/audit.js."""
+    return f"""<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Picture audit | Family Learn to Read</title>
+<link rel="stylesheet" href="{FONTS}">
+<style>body{{font:15px/1.4 Figtree,sans-serif;margin:16px;color:#1E1A33}} .bk{{margin:24px 0}} .pg{{display:grid;grid-template-columns:360px 1fr;gap:12px;align-items:start;margin:8px 0}}
+canvas{{width:360px;border-radius:6px}} .ok{{color:#1a7f3c}} .bad{{color:#c0392b}} button{{font:inherit;padding:6px 12px}}</style>
+</head>
+<body>
+<h1>Picture audit</h1>
+<p>Each page is drawn exactly as a reader sees it, words included, and checked against its words. Needs our art key in this browser.</p>
+<p><label>Books <input id="ids" size="40" placeholder="all, or ids like s3-boat s3-owl"></label> <button id="go">Check</button> <span id="sum"></span></p>
+<div id="out"></div>
+<script src="{v("js/data.js")}"></script>
+<script src="{v("js/readers.js")}"></script>
+<script src="{v("js/layers.js")}"></script>
+<script src="{v("js/audit.js")}"></script>
+</body>
+</html>
+"""
+
+
 def main():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -495,6 +522,7 @@ def main():
     for name, html in pages.items():
         (DIST / name).write_text(html)
     (DIST / "print.html").write_text(print_page())  # kept out of the sitemap
+    (DIST / "audit.html").write_text(audit_page())  # ours only, kept out of the sitemap
     (DIST / "CNAME").write_text(DOMAIN + "\n")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     urls = "".join(f"<url><loc>{SITE}/{'' if n == 'index.html' else n}</loc></url>" for n in pages)
