@@ -215,7 +215,7 @@ FLR.readers = [
       set: "The same lake in heavy rain: lines of rain falling, splashes and rings all over the water, grey sky, the hills misty. No boat anywhere",
       must: ["heavy rain falling", "no boat anywhere", "no jetty or pier anywhere"] },
     { t: "{adult} turns the boat back. The boat hits a rock. Thud!", d: "In the rain, the red boat with everyone in it bumps into a big grey rock near the shore; everyone wobbles.",
-      grp: { id: "rain", x: 0.72, y: 0.92, h: 0.56 }, g: "open lake water in the rain, and no boat on it", like: 1, away: true,
+      grp: { id: "rain", x: 0.82, y: 0.93, h: 0.5 }, g: "open lake water in the rain, and no boat on it", like: 1, away: true,
       set: "The same lake in the rain, near the grassy shore. A big round grey rock sticks up out of the water at about 42% across, in the lower half of the picture, with a splash of water against it. No jetty or pier anywhere. No boat anywhere",
       must: ["a big grey rock sticking out of the water near the middle", "rain falling", "no boat anywhere", "no jetty or pier anywhere"] },
     { t: "Is the boat all right? Yes, it is!", d: "In the light rain, everyone is still in the red boat; the child checks its side and everyone smiles.",
