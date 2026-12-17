@@ -59,7 +59,7 @@ var FLR = (typeof window !== "undefined" ? (window.FLR = window.FLR || {}) : {})
     return book.pages.map(function (p, i) {
       var figs = [];
       // Several of the family together in a prop (all in the boat): one cut-out, placed by the page (x across, y its bottom, h its height).
-      if (p.grp) return { side: p.side || (i % 2 ? "left" : "right"), figures: [{ role: "group", group: p.grp.id, slot: "pose-group-" + p.grp.id + "-in", x: p.grp.x, y: p.grp.y, h: p.grp.h, sink: p.grp.sink == null ? 0.1 : p.grp.sink }] };
+      if (p.grp) return { side: i % 2 ? "left" : "right", figures: [{ role: "group", group: p.grp.id, slot: "pose-group-" + p.grp.id + "-" + (p.grp.pose || "in"), x: p.grp.x, y: p.grp.y, h: p.grp.h, sink: p.grp.sink == null ? 0.1 : p.grp.sink }] };
       ["adult", "child", "pet"].forEach(function (r) {
         if (book.cast.indexOf(r) < 0) return;
         var pose = (p.p && p.p[r]) || L.poseFor(p.d, r);
@@ -72,7 +72,7 @@ var FLR = (typeof window !== "undefined" ? (window.FLR = window.FLR || {}) : {})
           var outfit = outfits[i][r] || "costume";
           figs.push({ role: r, outfit: outfit, pose: "stand", slot: "pose-" + r + "-" + outfit + "-stand" });
         });
-      return { side: p.side || (i % 2 ? "left" : "right"), figures: figs };
+      return { side: i % 2 ? "left" : "right", figures: figs };
     });
   };
   // Every pose slot a set of books needs (so a family's poses are drawn once for the whole pack).
@@ -149,9 +149,16 @@ var FLR = (typeof window !== "undefined" ? (window.FLR = window.FLR || {}) : {})
   };
   // Paints a set with its figures onto canvas c (any size, 16:9 is best). page: one entry of L.plan();
   // url(slot) gives each picture's address. Resolves when done; rejects if the set is missing.
+  // Where the cartoon service says each cut-out goes on a scene (one box per figure, 0-1000), or {} if it hasn't said.
+  L.spots = function (sceneUrl) {
+    var u = sceneUrl.replace(/(\/api\/sets\/[a-z0-9-]+\/s\d+)(\?.*)?$/, "$1/spots$2");
+    if (u === sceneUrl || typeof fetch === "undefined") return Promise.resolve({});
+    return fetch(u).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+  };
   L.paint = function (c, sceneUrl, page, url) {
-    return Promise.all([loadImg(sceneUrl)].concat(page.figures.map(function (f) { return L.cutout(url(f.slot)).catch(function () { return null; }); })))
+    return Promise.all([loadImg(sceneUrl), L.spots(sceneUrl)].concat(page.figures.map(function (f) { return L.cutout(url(f.slot)).catch(function () { return null; }); })))
       .then(function (got) {
+        var spots = got.splice(1, 1)[0] || {};
         var W = c.width, H = c.height, g = c.getContext("2d"), scene = got[0];
         var s = Math.max(W / scene.naturalWidth, H / scene.naturalHeight);
         g.drawImage(scene, (W - scene.naturalWidth * s) / 2, (H - scene.naturalHeight * s) / 2, scene.naturalWidth * s, scene.naturalHeight * s);
@@ -159,28 +166,47 @@ var FLR = (typeof window !== "undefined" ? (window.FLR = window.FLR || {}) : {})
         var figs = page.figures.map(function (f, i) { return { f: f, img: got[i + 1] }; }).filter(function (x) { return x.img; });
         var zone = page.side === "right" ? [0.05, 0.64] : [0.36, 0.95], flip = page.side === "left", ground = 0.95 * H;
         figs.forEach(function (x, i) {
+          var box = spots[x.f.role];  // [ymin, xmin, ymax, xmax] from the cartoon service; a page's own x still wins for single figures
           if (x.f.role === "group") {  // in the water: the bottom of the boat (sink) is cut off at the waterline, so it floats
-            var gh = (x.f.h || 0.5) * H, gw = gh * x.img.width / x.img.height, gx = (x.f.x != null ? x.f.x : 0.5) * W, gb = (x.f.y || 0.9) * H, keep = 1 - (x.f.sink || 0);
+            var gh = (box ? Math.min(0.7, Math.max(0.3, (box[2] - box[0]) / 1000)) : (x.f.h || 0.5)) * H, gw = gh * x.img.width / x.img.height;
+            var gx = (box ? (box[1] + box[3]) / 2000 : x.f.x != null ? x.f.x : 0.5) * W, gb = (box ? box[2] / 1000 + 0.03 : (x.f.y || 0.9)) * H, keep = 1 - (x.f.sink || 0);
             g.save(); if (flip) { g.translate(gx * 2, 0); g.scale(-1, 1); }
             g.drawImage(x.img, 0, 0, x.img.width, x.img.height * keep, gx - gw / 2, gb - gh * keep, gw, gh * keep);
             g.restore();
             return;
           }
-          var hgt = HEIGHT[x.f.role] * (SHRINK[x.f.pose] || 1) * (figs.length === 1 && x.f.role === "pet" ? 1.6 : 1) * H, wid = hgt * x.img.width / x.img.height;
+          var hgt = HEIGHT[x.f.role] * (SHRINK[x.f.pose] || 1) * (figs.length === 1 && x.f.role === "pet" ? 1.6 : 1) * H;
+          if (box && x.f.x == null) hgt = Math.min(1.3, Math.max(0.7, (box[2] - box[0]) / 1000 * H / hgt)) * hgt;
+          var wid = hgt * x.img.width / x.img.height;
           var at = zone[0] + (zone[1] - zone[0]) * (flip ? (figs.length - i) : (i + 1)) / (figs.length + 1);
-          var cx = (x.f.x != null ? x.f.x : at) * W, left = cx - wid / 2;
-          g.save(); g.fillStyle = "rgba(30,26,51,.16)"; g.beginPath(); g.ellipse(cx, ground - 2, wid * 0.42, hgt * 0.035, 0, 0, Math.PI * 2); g.fill(); g.restore();
+          var cx = (x.f.x != null ? x.f.x : box ? (box[1] + box[3]) / 2000 : at) * W, left = cx - wid / 2;
+          var foot = box && x.f.x == null ? Math.min(0.98, box[2] / 1000) * H : ground;
+          g.save(); g.fillStyle = "rgba(30,26,51,.16)"; g.beginPath(); g.ellipse(cx, foot - 2, wid * 0.42, hgt * 0.035, 0, 0, Math.PI * 2); g.fill(); g.restore();
           g.save();
           if (flip) { g.translate(cx * 2, 0); g.scale(-1, 1); }
-          g.drawImage(x.img, left, ground - hgt, wid, hgt);
+          g.drawImage(x.img, left, foot - hgt, wid, hgt);
           g.restore();
         });
         return c;
       });
   };
+  // The words panel as the book shows it (Look inside and print: about a third of the spread, on the page's side), drawn onto
+  // a finished picture so a page can be checked exactly as a child sees it. text: the page's words with names filled in.
+  L.words = function (c, text, side) {
+    var W = c.width, H = c.height, g = c.getContext("2d"), w = W * 0.34, x0 = side === "left" ? 0 : W - w;
+    g.save(); g.fillStyle = "rgba(251,246,236,.95)"; g.fillRect(x0, 0, w, H);
+    g.fillStyle = "#1E1A33"; g.font = "600 " + Math.round(H * 0.052) + "px Figtree, sans-serif"; g.textBaseline = "top";
+    var lines = [], line = "";
+    String(text).split(/\s+/).forEach(function (wd) { var t = line ? line + " " + wd : wd; if (g.measureText(t).width > w * 0.8) { lines.push(line); line = wd; } else line = t; });
+    lines.push(line);
+    var lh = H * 0.075, y = (H - lines.length * lh) / 2;
+    lines.forEach(function (l, i) { g.fillText(l, x0 + w * 0.1, y + i * lh); });
+    g.restore();
+    return c;
+  };
   // Our example family's pictures (stand-ins, never a real person) and the sets, from the cartoon service.
   // Change this after repainting any example pictures, so browsers and the cache fetch the new ones at once.
-  L.ART = "20261126a";
+  L.ART = "20261217a";
   L.exampleUrl = function (api, bookId) {
     api = (api || "").replace(/\/+$/, "");
     return {
